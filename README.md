@@ -21,7 +21,7 @@ https://yjh31415.github.io/AdaptiveOptics6/
 
 ## Scientific model
 
-- Bright stars are treated as point sources using catalogue coordinates and apparent magnitudes.
+- The selected bright-star catalogue entry supplies the target identity and equatorial coordinates. Its monochromatic point-source PSF is calculated with the configured pupil and wavelength; apparent magnitude is displayed but does not yet drive photon-noise modelling.
 - Altitude and azimuth are calculated from right ascension, declination, observer coordinates, and UTC.
 - A finite Fourier phase screen with Kolmogorov-like spatial power spectrum provides a teaching approximation of atmospheric phase turbulence.
 - A Shack-Hartmann-like sensor estimates local phase slopes.
@@ -33,8 +33,8 @@ This is a simplified educational model, not a validated observatory-grade end-to
 
 ## Important limitations
 
-- The current target list is a small built-in bright-star catalogue. It does not yet ingest arbitrary objects selected inside Stellarium.
-- Atmospheric dispersion, scintillation, multi-layer tomography, guide-star anisoplanatism, detector read noise, and a calibrated instrument model are outside this first release.
+- The current target list is a small built-in bright-star catalogue. It does not yet ingest arbitrary objects selected inside Stellarium. The embedded Stellarium page is an external reference; same-origin browser security prevents this page from reading its internal click events.
+- Atmospheric dispersion, scintillation, multi-layer tomography, guide-star anisoplanatism, photon/read noise, proper motion/precession, and a calibrated instrument model are outside this first release.
 - The Fourier phase screen is a finite sampled approximation; it should not be interpreted as a full atmospheric propagation model.
 
 ## Attribution and licensing
