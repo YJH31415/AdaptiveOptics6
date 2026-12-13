@@ -5,8 +5,8 @@ import Surface3D from './components/Surface3D';
 
 const DEFAULT_DATE = () => {
   const d = new Date();
-  d.setSeconds(0, 0);
-  return d.toISOString().slice(0, 16);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
 function PsfCard({ title, subtitle, values }: { title: string; subtitle: string; values: Float64Array }) {
@@ -111,7 +111,7 @@ export default function App() {
         <div className="observation-controls">
           <div className="control-block">
             <label>관측 위치</label>
-            <div className="two-inputs"><input aria-label="위도" type="number" step="0.0001" value={latitude} onChange={e => setLatitude(Number(e.target.value))} /><input aria-label="경도" type="number" step="0.0001" value={longitude} onChange={e => setLongitude(Number(e.target.value))} /></div>
+            <div className="two-inputs"><input aria-label="위도" type="number" min="-90" max="90" step="0.0001" value={latitude} onChange={e => setLatitude(Number(e.target.value))} /><input aria-label="경도" type="number" min="-180" max="180" step="0.0001" value={longitude} onChange={e => setLongitude(Number(e.target.value))} /></div>
             <div className="field-hints"><span>위도 °</span><span>경도 °</span></div>
             <button className="button button-secondary full" onClick={useLocation}>◎ 현재 위치 사용</button>
             <small className="muted">{locationMessage}</small>
