@@ -116,7 +116,7 @@ export default function App() {
 
     <section className="hero" id="top">
       <div className="eyebrow">ATMOSPHERIC TURBULENCE · WAVEFRONT CORRECTION</div>
-      <h1>흐려진 별빛을<br /><span>다시 선명하게.</span></h1>
+      <h1>적응광학 시뮬레이션</h1>
       <p>대기 난류가 별빛의 파면을 왜곡하는 과정과 Shack–Hartmann 센서 및 변형 거울을 이용한 적응 광학 보정을 시각적으로 탐구합니다.</p>
       <div className="hero-tags"><span>01 / Observe</span><span>02 / Measure</span><span>03 / Correct</span></div>
     </section>
