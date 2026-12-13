@@ -9,6 +9,19 @@ const DEFAULT_DATE = () => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
+function buildStellariumUrl(starName: string, dateText: string, latitude: number, longitude: number): string {
+  const date = new Date(dateText);
+  if (Number.isNaN(date.getTime())) return 'https://stellarium-web.org/';
+  const params = new URLSearchParams({
+    date: date.toISOString(),
+    lat: String(latitude),
+    lng: String(longitude),
+    elev: '0',
+  });
+  const target = starName.replace(/\\s+/g, '');
+  return `https://stellarium-web.org/skysource/${encodeURIComponent(target)}?${params.toString()}`;
+}
+
 function PsfCard({ title, subtitle, values }: { title: string; subtitle: string; values: Float64Array }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => drawPsf(ref.current, values), [values]);
@@ -25,6 +38,7 @@ export default function App() {
   const [latitude, setLatitude] = useState(37.5665);
   const [longitude, setLongitude] = useState(126.9780);
   const [dateText, setDateText] = useState(DEFAULT_DATE);
+  const [stellariumUrl, setStellariumUrl] = useState(() => buildStellariumUrl('Polaris', DEFAULT_DATE(), 37.5665, 126.9780));
   const [locationMessage, setLocationMessage] = useState('기본 위치: 서울');
   const [strength, setStrength] = useState(1.15);
   const [wind, setWind] = useState(12);
@@ -41,6 +55,15 @@ export default function App() {
     [selectedStar, observationDate, latitude, longitude],
   );
   const visible = position.altitude > 0;
+
+  // Stellarium Web accepts date (UTC), latitude and longitude in its URL.
+  // Debounce changes so typing coordinates does not reload the iframe per keystroke.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setStellariumUrl(buildStellariumUrl(selectedStar.name, dateText, latitude, longitude));
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [selectedStar.name, dateText, latitude, longitude]);
 
   useEffect(() => {
     try {
@@ -103,10 +126,10 @@ export default function App() {
       <div className="sky-layout">
         <div className="sky-view">
           <div className="stellarium-frame-wrap">
-            <iframe title="Stellarium Web sky viewer" src="https://stellarium-web.org/" loading="lazy" referrerPolicy="no-referrer" />
-            <div className="frame-fallback"><span>Stellarium Web이 화면 안에 표시되지 않으면</span><a className="button button-primary" href="https://stellarium-web.org/" target="_blank" rel="noreferrer">새 탭에서 Stellarium 열기 ↗</a></div>
+            <iframe title="Stellarium Web sky viewer" src={stellariumUrl} loading="lazy" referrerPolicy="no-referrer" />
+            <div className="frame-fallback"><span>관측 조건 변경 시 Stellarium 화면도 자동 갱신됩니다.</span><a className="button button-primary" href={stellariumUrl} target="_blank" rel="noreferrer">현재 조건으로 새 탭에서 열기 ↗</a></div>
           </div>
-          <div className="sky-foot"><span>관측 대상 선택은 오른쪽 별 목록에서 진행</span><span>External sky reference</span></div>
+          <div className="sky-foot"><span>날짜·시간·위치·대상 자동 동기화</span><span>Stellarium Web</span></div>
         </div>
         <div className="observation-controls">
           <div className="control-block">
@@ -138,7 +161,7 @@ export default function App() {
               </div>
             </div>
           </div>
-          <div className="callout">Stellarium은 외부 관측 화면으로 연결됩니다. 외부 페이지의 클릭 이벤트는 브라우저 보안 정책상 직접 읽을 수 없어, 현재는 이 화면의 항성 목록에서 대상을 선택합니다. 항성은 점광원으로 근사하며 겉보기 등급에 따른 광자 잡음은 아직 모델링하지 않습니다.</div>
+          <div className="callout">관측 날짜·시간(UTC 변환), 위도·경도, 선택한 항성을 Stellarium Web URL 매개변수로 전달합니다. 입력 변경 후 약 0.5초 뒤 화면이 갱신됩니다. 단, Stellarium 내부에서 클릭한 천체를 이 사이트로 가져오는 기능은 외부 페이지의 교차 출처 보안 제한 때문에 지원하지 않습니다. 항성은 점광원으로 근사하며 겉보기 등급에 따른 광자 잡음은 아직 모델링하지 않습니다.</div>
         </div>
       </div>
     </section>
