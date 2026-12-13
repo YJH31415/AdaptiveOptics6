@@ -138,7 +138,7 @@ export default function App() {
               </div>
             </div>
           </div>
-          <div className="callout">현재 버전은 Stellarium의 외부 사이트를 관측 참고용으로 연결합니다. 외부 페이지의 클릭 이벤트는 브라우저 보안 정책상 직접 읽을 수 없으므로, 이 화면의 천체 목록에서 대상을 선택합니다.</div>
+          <div className="callout">Stellarium은 외부 관측 화면으로 연결됩니다. 외부 페이지의 클릭 이벤트는 브라우저 보안 정책상 직접 읽을 수 없어, 현재는 이 화면의 항성 목록에서 대상을 선택합니다. 항성은 점광원으로 근사하며 겉보기 등급에 따른 광자 잡음은 아직 모델링하지 않습니다.</div>
         </div>
       </div>
     </section>
