@@ -183,6 +183,10 @@ function fft1(re: Float64Array, im: Float64Array, inverse = false) {
   if (inverse) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
 }
 
+const CACHED_BASIS = buildBasis();
+const CACHED_INTERACTION = makeInteraction(CACHED_BASIS);
+const CACHED_CONTROL = makeControl(CACHED_INTERACTION);
+
 function fft2Intensity(phase: Float64Array): Float64Array {
   const re = new Float64Array(N * N), im = new Float64Array(N * N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
@@ -200,11 +204,14 @@ function fft2Intensity(phase: Float64Array): Float64Array {
     fft1(rr, ii);
     for (let y = 0; y < N; y++) { re[IDX(x, y)] = rr[y]; im[IDX(x, y)] = ii[y]; }
   }
-  const intensity = new Float64Array(N * N);
-  let peak = 0;
-  for (let i = 0; i < intensity.length; i++) { intensity[i] = re[i] * re[i] + im[i] * im[i]; peak = Math.max(peak, intensity[i]); }
-  if (peak > 0) for (let i = 0; i < intensity.length; i++) intensity[i] /= peak;
-  return intensity;
+  const raw = new Float64Array(N * N);
+  for (let i = 0; i < raw.length; i++) raw[i] = re[i] * re[i] + im[i] * im[i];
+  // Center the zero spatial frequency for display and FWHM measurement.
+  const shifted = new Float64Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    shifted[IDX(x, y)] = raw[IDX((x + N / 2) % N, (y + N / 2) % N)];
+  }
+  return shifted;
 }
 
 function fwhm(image: Float64Array): number {
@@ -225,9 +232,9 @@ function rms(field: Float64Array): number {
 
 export function runSimulation(strength: number, seed: number, wavelengthNm: number): Simulation {
   const phase = makePhase(clamp(strength, 0, 3), seed);
-  const basis = buildBasis();
-  const interaction = makeInteraction(basis);
-  const control = makeControl(interaction);
+  const basis = CACHED_BASIS;
+  const interaction = CACHED_INTERACTION;
+  const control = CACHED_CONTROL;
   const sensor = sensorSlopes(phase);
   const commands = control.map(row => row.reduce((sum, value, i) => sum + value * sensor[i], 0));
   const residual = new Float64Array(N * N);
@@ -261,8 +268,10 @@ export function drawPsf(canvas: HTMLCanvasElement | null, values: Float64Array) 
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const n = N, image = ctx.createImageData(n, n);
+  let peak = 0;
+  for (let i = 0; i < values.length; i++) peak = Math.max(peak, values[i]);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const v = Math.pow(clamp(values[IDX(x, y)], 0, 1), 0.42);
+    const v = Math.pow(clamp(values[IDX(x, y)] / Math.max(peak, 1e-12), 0, 1), 0.42);
     const p = (y * n + x) * 4;
     image.data[p] = Math.round(20 + 90 * v);
     image.data[p + 1] = Math.round(45 + 170 * v);
