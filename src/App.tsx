@@ -18,7 +18,7 @@ function buildStellariumUrl(starName: string, dateText: string, latitude: number
     lng: String(longitude),
     elev: '0',
   });
-  const target = starName.replace(/\\s+/g, '');
+  const target = starName.replace(/\s+/g, '');
   return `https://stellarium-web.org/skysource/${encodeURIComponent(target)}?${params.toString()}`;
 }
 
