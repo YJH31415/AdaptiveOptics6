@@ -4,7 +4,7 @@ A browser-based educational simulator for atmospheric turbulence, Shack-Hartmann
 
 ## Status
 
-This is an educational first release. The AO calculation is performed locally in the browser. The current sky panel links to the official Stellarium Web application and provides a small bright-star catalogue for reproducible target selection. A cross-origin iframe cannot expose Stellarium's internal click events; direct selection-event integration requires building and hosting the Stellarium Web Engine assets and using its supported API. The interface does not pretend that an external iframe click is connected.
+This is an educational first release. The AO calculation is performed locally in the browser. The sky panel embeds the official Stellarium Web application and synchronizes the selected observation date/time (converted from browser-local time to UTC), latitude, longitude, and selected bright-star target through Stellarium Web URL parameters. A cross-origin iframe cannot expose Stellarium's internal click events, so selecting an object inside the Stellarium frame does not update the local target selector.
 
 ## Run locally
 
@@ -33,7 +33,8 @@ This is a simplified educational model, not a validated observatory-grade end-to
 
 ## Important limitations
 
-- The current target list is a small built-in bright-star catalogue. It does not yet ingest arbitrary objects selected inside Stellarium. The embedded Stellarium page is an external reference; same-origin browser security prevents this page from reading its internal click events.
+- The current target list is a small built-in bright-star catalogue. Its selected target is opened in Stellarium Web using the `/skysource/` route. Arbitrary objects clicked inside the external Stellarium iframe are not imported into this app because of same-origin browser security restrictions.
+- Stellarium synchronization uses documented-in-practice URL parameters (`date`, `lat`, `lng`, `elev`), not a live JavaScript API connection. The iframe reloads after a short debounce when observation settings change.
 - Atmospheric dispersion, scintillation, multi-layer tomography, guide-star anisoplanatism, photon/read noise, proper motion/precession, and a calibrated instrument model are outside this first release.
 - The Fourier phase screen is a finite sampled approximation; it should not be interpreted as a full atmospheric propagation model.
 
