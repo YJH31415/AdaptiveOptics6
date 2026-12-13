@@ -102,13 +102,9 @@ export default function App() {
       <div className="section-head"><div><div className="eyebrow">01 · OBSERVATION</div><h2>하늘과 관측 대상</h2></div><span className="section-note">천체의 좌표는 선택한 시간과 위치로 계산</span></div>
       <div className="sky-layout">
         <div className="sky-view">
-          <div className="sky-placeholder">
-            <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-            <div className="sky-center">✦</div>
-            <div className="sky-label">STELLARIUM WEB</div>
-            <p>외부 천문 관측 화면</p>
-            <a className="button button-primary" href="https://stellarium-web.org/" target="_blank" rel="noreferrer">Stellarium Web 열기 ↗</a>
-            <small>별도 탭에서 하늘을 탐색할 수 있습니다.</small>
+          <div className="stellarium-frame-wrap">
+            <iframe title="Stellarium Web sky viewer" src="https://stellarium-web.org/" loading="lazy" referrerPolicy="no-referrer" />
+            <div className="frame-fallback"><span>Stellarium Web이 화면 안에 표시되지 않으면</span><a className="button button-primary" href="https://stellarium-web.org/" target="_blank" rel="noreferrer">새 탭에서 Stellarium 열기 ↗</a></div>
           </div>
           <div className="sky-foot"><span>관측 대상 선택은 오른쪽 별 목록에서 진행</span><span>External sky reference</span></div>
         </div>
